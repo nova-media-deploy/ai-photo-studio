@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>استوديو الصور الاحترافي — AI Photo Studio</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" id="brand">
+    <svg viewBox="0 0 48 48" class="aperture" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <g fill="currentColor" opacity=".9">
+        <path d="M24 4 L34 12 L28 21 Z"/><path d="M44 24 L36 34 L27 28 Z"/>
+        <path d="M24 44 L14 36 L20 27 Z"/><path d="M4 24 L12 14 L21 20 Z"/>
+        <path d="M35 5 L42 15 L31 17 Z"/><path d="M13 43 L6 33 L17 31 Z"/>
+      </g>
+      <circle cx="24" cy="24" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    </svg>
+    <div class="brand-text">
+      <h1 data-i18n="app.name">استوديو الصور الاحترافي</h1>
+      <span data-i18n="app.sub">AI PROFESSIONAL PHOTO STUDIO</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="ghost" id="btn-new" data-i18n="nav.new">+ صورة جديدة</button>
+    <button class="ghost" id="btn-lang">EN</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============================ HOME ============================ -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <h2 data-i18n="home.title">صورة واحدة… وضغطة واحدة</h2>
+      <p data-i18n="home.sub">ارفع صورة، واضغط زر التحسين الاحترافي، ودع المحرك يحللها ويصحح الإضاءة والألوان والمنظور والتكوين ويستعيد التفاصيل — نتيجة تليق بمصور محترف.</p>
+
+      <div id="dropzone" class="dropzone">
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/tiff,image/bmp" hidden>
+        <div class="dz-icon">⌾</div>
+        <div class="dz-title" data-i18n="home.drop">اسحب الصورة هنا أو اضغط للاختيار</div>
+        <div class="dz-hint" data-i18n="home.dropHint">JPG · PNG · WEBP · TIFF — حتى 40 ميجابايت</div>
+        <div class="dz-uploading" id="upload-progress" hidden><span></span></div>
+      </div>
+
+      <div class="recent" id="recent-wrap" hidden>
+        <h3 data-i18n="home.recent">المشاريع الأخيرة</h3>
+        <div class="recent-grid" id="recent-grid"></div>
+      </div>
+
+      <div class="caps" id="caps-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============================ STUDIO ============================ -->
+  <section id="screen-studio" class="screen">
+    <div class="studio">
+      <div class="stage-col">
+        <div class="toolbar">
+          <div class="tb-group">
+            <button class="icon-btn" id="btn-back" title="رجوع">‹</button>
+            <button class="icon-btn" id="btn-undo" title="تراجع">↶</button>
+            <button class="icon-btn" id="btn-redo" title="إعادة">↷</button>
+            <button class="icon-btn" id="btn-reset" title="الأصل">⟲</button>
+          </div>
+          <div class="tb-group">
+            <button class="pill" id="btn-compare" data-i18n="studio.compare">مقارنة</button>
+            <button class="icon-btn" id="btn-zoom-out">−</button>
+            <span id="zoom-label">100%</span>
+            <button class="icon-btn" id="btn-zoom-in">+</button>
+            <button class="icon-btn" id="btn-fit" title="ملاءمة">⤢</button>
+            <button class="icon-btn" id="btn-full" title="شاشة كاملة">⛶</button>
+          </div>
+          <div class="tb-group">
+            <span class="dims" id="dims"></span>
+            <button class="primary sm" id="btn-download-top" data-i18n="studio.download">تحميل</button>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="stage-inner" id="stage-inner">
+            <img id="img-before" alt="original">
+            <img id="img-after" alt="result">
+            <div class="divider" id="divider"><span class="knob">⇔</span></div>
+            <canvas id="brush"></canvas>
+          </div>
+          <div class="badge" id="compare-badge" hidden data-i18n="studio.beforeAfter">قبل / بعد</div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="hint" id="stage-hint"></div>
+          <div class="brush-tools" id="brush-tools" hidden>
+            <span data-i18n="remove.brushHint">املأ المنطقة التي تريد إزالتها</span>
+            <button class="pill" id="brush-size">◯</button>
+            <button class="pill" id="brush-clear" data-i18n="remove.clear">مسح</button>
+            <button class="primary sm" id="brush-apply" data-i18n="remove.apply">إزالة</button>
+          </div>
+        </div>
+
+        <div class="progress" id="progress" hidden>
+          <div class="pbar"><i id="pbar-fill"></i></div>
+          <div class="ptext"><span id="pstage"></span><b id="ppct"></b></div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <nav class="tabs" id="tabs">
+          <button class="tab active" data-tab="session" data-i18n="tab.session">سيشن استوديو</button>
+          <button class="tab" data-tab="auto" data-i18n="tab.auto">تلقائي</button>
+          <button class="tab" data-tab="analysis" data-i18n="tab.analysis">التحليل</button>
+          <button class="tab" data-tab="light" data-i18n="tab.light">الإضاءة</button>
+          <button class="tab" data-tab="color" data-i18n="tab.color">اللون</button>
+          <button class="tab" data-tab="detail" data-i18n="tab.detail">التفاصيل</button>
+          <button class="tab" data-tab="portrait" data-i18n="tab.portrait">البورتريه</button>
+          <button class="tab" data-tab="bg" data-i18n="tab.bg">الخلفية</button>
+          <button class="tab" data-tab="remove" data-i18n="tab.remove">إزالة</button>
+          <button class="tab" data-tab="crop" data-i18n="tab.crop">الكادر</button>
+          <button class="tab" data-tab="export" data-i18n="tab.export">التصدير</button>
+        </nav>
+
+        <div class="tab-body">
+          <!-- AUTO -->
+          <div class="pane active" data-pane="session">
+            <h4 class="pane-title" data-i18n="session.title">اختار ستايل الاستوديو</h4>
+            <p class="muted small" data-i18n="session.hint">كل معاينة دي صورتك أنت.</p>
+            <div class="sp-grid" id="studio-grid"><p class="muted small" id="studio-loading" data-i18n="session.loading">بنجهّز المعاينات…</p></div>
+            <div class="field">
+              <label><span data-i18n="session.intensity">شدة الستايل</span> <b id="val-studio">100%</b></label>
+              <input type="range" id="rng-studio" min="40" max="150" value="100">
+            </div>
+            <div class="field">
+              <label class="switch"><input type="checkbox" id="chk-isolation"> <span data-i18n="session.isolation">عزل الخلفية (بوكيه + عمق)</span></label>
+              <p class="muted small" data-i18n="session.isolationHint">خلفيتك زي ما هي — بس ضبابية حقيقية بتزيد مع البعد وتعتيم خفيف، عشان تقف قدامها. مقفول افتراضيًا.</p>
+            </div>
+            <button class="primary big" id="btn-studio">
+              <span data-i18n="session.apply">طبّق سيشن الاستوديو</span>
+            </button>
+            <p class="muted small note" data-i18n="session.note">الإضاءة والعمق نمذجة على صورتك.</p>
+          </div>
+
+          <div class="pane" data-pane="auto">
+            <button class="primary big" id="btn-enhance">
+              <span data-i18n="auto.enhance">التحسين الاحترافي بالذكاء الاصطناعي</span>
+            </button>
+            <p class="muted small" data-i18n="auto.enhanceHint">يحلل الصورة ويختار الاستراتيجية المناسبة تلقائياً — دون أي إعدادات منك.</p>
+
+            <div class="field">
+              <label data-i18n="auto.mode">الوضع</label>
+              <div class="segmented" id="mode-seg">
+                <button class="seg active" data-mode="realistic" data-i18n="auto.realistic">واقعي</button>
+                <button class="seg" data-mode="creative" data-i18n="auto.creative">إبداعي</button>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field"><label data-i18n="auto.style">الأسلوب</label><select id="sel-style"></select></div>
+              <div class="field"><label data-i18n="auto.camera">الكاميرا</label><select id="sel-camera"></select></div>
+              <div class="field"><label data-i18n="auto.lens">العدسة</label><select id="sel-lens"></select></div>
+              <div class="field"><label data-i18n="auto.grading">الدرجة اللونية</label><select id="sel-grading"></select></div>
+            </div>
+
+            <div class="field">
+              <label><span data-i18n="auto.intensity">شدة المعالجة</span> <b id="val-intensity">100%</b></label>
+              <input type="range" id="rng-intensity" min="40" max="150" value="100">
+            </div>
+
+            <div class="checks">
+              <label class="chk"><input type="checkbox" id="chk-upscale"> <span data-i18n="auto.upscale">تكبير الدقة بالذكاء الاصطناعي 2×</span></label>
+              <label class="chk"><input type="checkbox" id="chk-upscale4"> <span data-i18n="auto.upscale4">تكبير 4× (أبطأ)</span></label>
+              <label class="chk"><input type="checkbox" id="chk-face"> <span data-i18n="auto.face">ترميم الوجوه (GFPGAN)</span></label>
+              <label class="chk"><input type="checkbox" id="chk-crop"> <span data-i18n="auto.crop">إعادة تأطير ذكية</span></label>
+            </div>
+
+            <div class="report" id="auto-report"></div>
+          </div>
+
+          <!-- ANALYSIS -->
+          <div class="pane" data-pane="analysis">
+            <div id="analysis-body"><p class="muted" data-i18n="analysis.empty">ارفع صورة لعرض التحليل.</p></div>
+          </div>
+
+          <!-- LIGHT -->
+          <div class="pane" data-pane="light">
+            <div class="sliders" id="sliders-light"></div>
+          </div>
+
+          <!-- COLOR -->
+          <div class="pane" data-pane="color">
+            <div class="sliders" id="sliders-color"></div>
+          </div>
+
+          <!-- DETAIL -->
+          <div class="pane" data-pane="detail">
+            <div class="sliders" id="sliders-detail"></div>
+          </div>
+
+          <!-- PORTRAIT -->
+          <div class="pane" data-pane="portrait">
+            <p class="muted small" data-i18n="portrait.note">تحسين طبيعي للبشرة والعيون وإضاءة الوجه. لا يتم تغيير شكل الوجه أو الملامح إطلاقاً.</p>
+            <div class="sliders" id="sliders-portrait"></div>
+          </div>
+
+          <!-- BACKGROUND -->
+          <div class="pane" data-pane="bg">
+            <p class="muted small" data-i18n="bg.note">فصل حقيقي للموضوع عن الخلفية (matting) — الخلفية الأصلية محفوظة افتراضياً.</p>
+            <div class="sliders" id="sliders-bg"></div>
+          </div>
+
+          <!-- REMOVE -->
+          <div class="pane" data-pane="remove">
+            <p class="muted small" data-i18n="remove.note">ارسم على العنصر غير المرغوب فيه ثم اضغط إزالة. التعبئة تتم بنموذج LaMa الحقيقي.</p>
+            <button class="primary" id="btn-brush" data-i18n="remove.start">ابدأ التحديد</button>
+            <div class="report" id="remove-report"></div>
+          </div>
+
+          <!-- CROP -->
+          <div class="pane" data-pane="crop">
+            <label data-i18n="crop.aspect">نسبة الكادر</label>
+            <div class="chips" id="aspect-chips">
+              <button class="chip active" data-aspect="original" data-i18n="crop.original">الأصلية</button>
+              <button class="chip" data-aspect="1:1">1:1</button>
+              <button class="chip" data-aspect="4:5">4:5</button>
+              <button class="chip" data-aspect="3:4">3:4</button>
+              <button class="chip" data-aspect="9:16">9:16</button>
+              <button class="chip" data-aspect="16:9">16:9</button>
+              <button class="chip" data-aspect="4:3">4:3</button>
+            </div>
+            <label class="chk"><input type="checkbox" id="chk-expand"> <span data-i18n="crop.expand">تمديد الكادر (تعبئة الحواف — ليست توليدية)</span></label>
+            <button class="primary" id="btn-crop-apply" data-i18n="crop.apply">تطبيق الكادر</button>
+            <div class="sliders" id="sliders-crop"></div>
+          </div>
+
+          <!-- EXPORT -->
+          <div class="pane" data-pane="export">
+            <div class="grid2">
+              <div class="field"><label data-i18n="export.format">الصيغة</label>
+                <select id="sel-format"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option><option value="tiff">TIFF</option></select>
+              </div>
+              <div class="field"><label data-i18n="export.quality">الجودة</label>
+                <select id="sel-quality"><option value="98">98</option><option value="95" selected>95</option><option value="90">90</option><option value="85">85</option></select>
+              </div>
+              <div class="field"><label data-i18n="export.aspect">نسبة الكادر</label>
+                <select id="sel-exp-aspect"><option value="original">original</option><option value="1:1">1:1</option><option value="4:5">4:5</option><option value="9:16">9:16</option><option value="16:9">16:9</option></select>
+              </div>
+              <div class="field"><label data-i18n="export.size">الحجم</label>
+                <select id="sel-resize"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+              </div>
+            </div>
+            <label class="chk"><input type="checkbox" id="chk-exif" checked> <span data-i18n="export.exif">الحفاظ على بيانات EXIF</span></label>
+            <button class="primary big" id="btn-download" data-i18n="export.download">تحميل الصورة النهائية</button>
+            <p class="muted small" id="export-note"></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="credit">تم إنشاء السيستم بواسطة أحمد محمد</span>
+  <span class="dot">·</span>
+  <span id="footer-status" class="muted small"></span>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
